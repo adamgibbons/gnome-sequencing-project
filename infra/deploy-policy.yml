@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Deploy policy for the gnome-sequencing-project site (S3 bucket behind
+  CloudFront), attached to the shared deploy user. Modeled on binary-clock's
+  DeployPolicy.
+
+# The bucket and distribution predate this template (created by hand) and are
+# not managed here. Only the policy is.
+#
+#   aws cloudformation deploy --profile adamgibbons-admin --region us-east-1 \
+#     --stack-name gnome-sequencing-project --template-file infra/deploy-policy.yml \
+#     --capabilities CAPABILITY_NAMED_IAM
+#
+# The policy is named after the stack: gnome-sequencing-project-deploy-policy.
+# Deleting the stack removes the policy and detaches it from the user.
+
+Parameters:
+  BucketName:
+    Type: String
+    Default: gnome-sequencing-project
+    Description: Existing S3 bucket the site is deployed to.
+  DistributionId:
+    Type: String
+    Default: E2EC6YCC6M4XU0
+    Description: Existing CloudFront distribution in front of the bucket (d4btl2papxg5.cloudfront.net).
+  DeployUserName:
+    Type: String
+    Default: adamgibbons-dot-com-deployer
+    Description: Existing IAM user that gets permission to deploy this site.
+
+Resources:
+  # Lets the shared deploy user sync this bucket and invalidate this
+  # distribution, and nothing else. Removed when the stack is deleted.
+  DeployPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub '${AWS::StackName}-deploy-policy'
+      Description: !Sub 'Deploy ${BucketName}: sync its S3 bucket and invalidate its CloudFront distribution.'
+      Users:
+        - !Ref DeployUserName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SiteBucket
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub 'arn:aws:s3:::${BucketName}'
+          - Sid: SiteObjects
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:PutObject
+              - s3:DeleteObject
+            Resource: !Sub 'arn:aws:s3:::${BucketName}/*'
+          - Sid: SiteDistribution
+            Effect: Allow
+            Action:
+              - cloudfront:CreateInvalidation
+              - cloudfront:GetInvalidation
+            Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+Outputs:
+  PolicyArn:
+    Value: !Ref DeployPolicy

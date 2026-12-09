@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "vitest run"
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "deploy": "npm run build && aws s3 sync dist/ s3://gnome-sequencing-project --profile adamgibbons-dot-com --region us-east-1 && aws cloudfront create-invalidation --distribution-id E2EC6YCC6M4XU0 --paths \"/*\" --profile adamgibbons-dot-com --region us-east-1 --no-cli-pager --query \"Invalidation.[Id,Status]\" --output text"
   },
   "devDependencies": {
     "vite": "^8.4.2",

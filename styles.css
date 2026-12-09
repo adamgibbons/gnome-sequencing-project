@@ -8,47 +8,50 @@ body {
     text-align: center;
 }
 
+/* All of these are set from JS (render.js). Sprite-pixel values (--frame-h,
+   and --top/--h on each row) are scaled to screen pixels with --scale. */
 #machine {
-    --tile: 160px; /* overwritten from JS: machine width / VISIBLE_TILES */
-    --rows: 3; /* overwritten from JS: number of rows */
+    --tile: 160px; /* machine width / VISIBLE_TILES */
+    --scale: 0.75; /* tile width / sprite column width */
+    --n: 3; /* gnomes per sheet = tiles per reel period */
+    --strip-tiles: 9;
+    --frame-h: 428;
     position: relative;
     width: min(100%, 420px);
+    height: calc(var(--frame-h) * var(--scale) * 1px);
     margin: 24px auto;
     border: 2px solid currentColor;
+    background: #fff;
     overflow: hidden;
+    isolation: isolate;
     cursor: pointer;
     user-select: none;
     touch-action: manipulation;
 }
 
+/* Rows are overlapping transparent layers, placed like the original gnome. */
 .row {
-    height: calc(var(--tile) / var(--rows));
-    overflow: hidden;
+    position: absolute;
+    left: 0;
+    top: calc(var(--top) * var(--scale) * 1px);
+    height: calc(var(--h) * var(--scale) * 1px);
+    z-index: var(--z);
 }
 
-/* Seam between rows, drawn inside the row so it doesn't shift the bands. */
-.row + .row {
-    box-shadow: inset 0 1px 0 #bbb;
-}
-
+/* One sheet = one reel period; repeat-x makes the strip loop. */
 .strip {
-    display: flex;
+    width: calc(var(--tile) * var(--strip-tiles));
+    height: 100%;
+    background-repeat: repeat-x;
+    background-size: calc(var(--tile) * var(--n)) 100%;
     will-change: transform;
 }
 
-.tile {
-    flex: none;
-    width: var(--tile);
-    height: calc(var(--tile) / var(--rows));
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2px;
-}
-
-/* The center slot: the only picture that counts. */
+/* The center slot: the only gnome that counts. */
 .slot {
     position: absolute;
     inset: 0 auto 0 50%;
+    z-index: 10;
     width: var(--tile);
     transform: translateX(-50%);
     outline: 2px dashed #888;
