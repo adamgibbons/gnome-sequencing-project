@@ -1,14 +1,16 @@
 // Pictures on every reel, in strip order. Index = position on the strip.
-export const SYMBOLS = ['circle', 'triangle']
+export const SYMBOLS = ['circle', 'triangle', 'plus']
 
 // Lives won when every row lands on the same picture.
-export const PRIZES = { circle: 2, triangle: 3 }
+export const PRIZES = { circle: 2, triangle: 3, plus: 5 }
 
-// One entry per row, top to bottom. `slice` picks which band of the picture
-// the row shows; speed is in tiles per second; dir 1 slides left, -1 right.
+// One entry per row, top to bottom. Row i shows band i of the pictures (the
+// pictures are cut into as many horizontal bands as there are rows). Speed is
+// in tiles per second; dir 1 slides left, -1 right.
 export const ROWS = [
-  { slice: 'top', speed: 1.6, dir: 1 },
-  { slice: 'bottom', speed: 2.5, dir: -1 },
+  { speed: 1.6, dir: 1 },
+  { speed: 2.5, dir: -1 },
+  { speed: 3.4, dir: 1 },
 ]
 
 // A stopped row always coasts at least this many tiles before settling.

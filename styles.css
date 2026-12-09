@@ -10,6 +10,7 @@ body {
 
 #machine {
     --tile: 160px; /* overwritten from JS: machine width / VISIBLE_TILES */
+    --rows: 3; /* overwritten from JS: number of rows */
     position: relative;
     width: min(100%, 420px);
     margin: 24px auto;
@@ -21,7 +22,7 @@ body {
 }
 
 .row {
-    height: calc(var(--tile) / 2);
+    height: calc(var(--tile) / var(--rows));
     overflow: hidden;
 }
 
@@ -38,7 +39,7 @@ body {
 .tile {
     flex: none;
     width: var(--tile);
-    height: calc(var(--tile) / 2);
+    height: calc(var(--tile) / var(--rows));
     fill: none;
     stroke: currentColor;
     stroke-width: 2px;
